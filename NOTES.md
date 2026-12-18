@@ -86,14 +86,18 @@ Cherchez une méthode avec `intdiv` ou avec `%` (le reste de la division), puis 
 
 ## Réponses aux questions de réflexion
 
-### Niveau 1
+## Niveau 1
 
-1. 
-2. 
-3. 
+1. Les controles du navigateur peuvent etre contournes. La validation cote serveur en PHP garantit donc que les donnees respectent les regles avant leur enregistrement.
 
-### Niveau 2
+2. La requete SQL doit selectionner uniquement les reservations avec le statut `confirmee`. Sinon, les reservations annulees seront comptees et des places disponibles risquent d'etre refusees.
 
-1. 
-2. 
-3. 
+3. Un ordre fixe garantit une validation previsible et affiche une seule erreur. Si le nom est vide (R1) et la date invalide (R2), seule l'erreur R1 s'affiche.
+
+## Niveau 2
+
+1. Les entiers evitent les erreurs de precision des nombres decimaux. En PHP, `0.1 + 0.2 == 0.3` renvoie `false`, d'ou l'utilisation des entiers pour les calculs financiers.
+
+2. Le statut `annulee` conserve l'historique. Une suppression ferait perdre les informations du client, de la reservation et du remboursement.
+
+3. Une date en parametre permet de controler les tests : reproduire les memes scenarios et tester plusieurs delais d'annulation sans dependre de l'horloge du serveur.
