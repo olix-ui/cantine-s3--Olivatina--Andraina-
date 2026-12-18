@@ -1,22 +1,15 @@
-# Journal IA : ETU<004838>
-
-> Copiez ce fichier dans `journal/` sous le nom `journal-ia-ETU<numéro>.md`.
-> L'IA est autorisée **à condition d'être déclarée ici**. Un usage non déclaré est sanctionné par une note négative.
-> Aucun usage d'IA ? Écrivez « Aucun usage d'IA » dans la section ci-dessous et gardez le fichier.
+# Journal IA : ETU004838
 
 - **Nom et prénom** : RAKOTOARIDERA Andraina
 - **Numéro d'étudiant** : ETU004838
 
 ## Usages de l'IA
 
-Une ligne par demande.
-
-| N° | Date | Outil | Demande (résumé) | Réponse : gardée, modifiée ou rejetée (pourquoi) | Vérification faite | Hash du commit |
-|---|---|---|---|---|---|---|
-| 1 | 18-12-2026 |IA gemini |Manipuler les formats des dates pour flight php | Gardée |Reponse valable |eb60262|
-| 2 | | | | | | |
+| Date | Outil | Demande (résumé) | Réponse gardée, modifiée ou rejetée | Vérification faite | Hash du commit |
+|---|---|---|---|---|---|
+| 2026-12-18 | ChatGPT | Aide à la conception de T3 : délai et disponibilité | Code à relire et tester | Tests N1-15 à N1-24 à exécuter | À renseigner |
+| 2026-12-18 | ChatGPT | Création de la classe de calcul T5 et intégration R5/R6/R7 | Code adapté, notamment correction du début de fichier et contrôle des dates | `php -l src/CalculPrix.php`, test exemple donnant 467800 ; script N2 fourni | 6dd6ae7 (commit local antérieur) |
 
 ## Bilan personnel
 
-- Une réponse de l'IA que j'ai trouvée fausse ou incomplète, et comment je l'ai vu :
-- Une partie de mon code que je sais expliquer sans l'aide de l'IA :
+À compléter après l'exécution de tous les jeux d'essai : noter les éventuelles corrections apportées au code proposé et les raisons.
