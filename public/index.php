@@ -117,8 +117,18 @@ $prixCouvert = (int) $prixMenu;
         return;
     }
 
+    $erreurR3 = Disponibilite::verifierDelai($dateDebut, $dateJour);
+    if ($erreurR3 !== null) {
+        $afficherPage($erreurR3, 'erreur', $saisie);
+        return;
+    }
 
-$erreurR3 = Disponibilite::verifierDelai($dateDebut, $dateJour);
+    $erreurR4 = Disponibilite::verifierDisponibilite($pdo, $dateDebut, $dateFin, $couverts);
+    if ($erreurR4 !== null) {
+        $afficherPage($erreurR4, 'erreur', $saisie);
+        return;
+    }
+
 
 if ($erreurR3 !== null) {
     $afficherPage($erreurR3, 'erreur', $saisie);
@@ -137,6 +147,22 @@ if ($erreurR4 !== null) {
     $afficherPage($erreurR4, 'erreur', $saisie);
     return;
 }
+=======
+    $stmt = $pdo->prepare(
+        "INSERT INTO reservations
+            (client, menu, couverts, date_debut, date_fin, montant, statut, date_reservation)
+         VALUES
+            (:client, :menu, :couverts, :date_debut, :date_fin, 0, 'confirmee', :date_reservation)"
+    );
+    $stmt->execute([
+        ':client' => $client,
+        ':menu' => $menu,
+        ':couverts' => $couverts,
+        ':date_debut' => $dateDebut,
+        ':date_fin' => $dateFin,
+        ':date_reservation' => $dateJour,
+    ]);
+
 
 $montant = CalculPrix::calculer(
     $prixCouvert,
