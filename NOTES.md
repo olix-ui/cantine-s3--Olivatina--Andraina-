@@ -4,10 +4,10 @@
 
 | | Nom et prénom | Numéro d'étudiant | Identifiant GitHub ou GitLab |
 |---|---|---|---|
-| Étudiant A | | ETU | |
-| Étudiant B | | ETU | |
+| Étudiant A | RAMAROLAHY Olivatina Fanantenana| ETU004810 | olix-ui|
+| Étudiant B | RAKOTOARIDERA Andraina| ETU004838 | arydera|
 
-Adresse du dépôt public : 
+Adresse du dépôt public : https://github.com/olix-ui/cantine-s3--Olivatina--Andraina-.git
 
 ---
 
