@@ -24,14 +24,85 @@ Flight::route('GET /', function () {
 
 Flight::route('POST /reserver', function () {
     $donnees = Flight::request()->data->getData();
-    $client = trim((string) ($donnees['client'] ?? ''));
+    $clientSaisi = (string) ($donnees['client'] ?? '');
+    $client = trim($clientSaisi);
     $menu = (string) ($donnees['menu'] ?? '');
-    $couverts = (int) ($donnees['couverts'] ?? 0);
+    $couvertsSaisis = (string) ($donnees['couverts'] ?? '');
+    $couvertsTexte = trim($couvertsSaisis);
     $dateDebut = (string) ($donnees['date_debut'] ?? '');
     $dateFin = (string) ($donnees['date_fin'] ?? '');
     $dateJour = (string) ($donnees['date_jour'] ?? '2026-03-02');
 
     $pdo = Database::connexion();
+
+    $afficherPage = static function (?string $message, string $type, array $saisie) use ($pdo, $dateJour): void {
+        Flight::render('accueil', [
+            'reservations' => $pdo->query('SELECT * FROM reservations ORDER BY date_debut, id')->fetchAll(),
+            'menus' => $pdo->query('SELECT code, libelle, prix FROM menus ORDER BY prix')->fetchAll(),
+            'message' => $message,
+            'type' => $type,
+            'saisie' => $saisie,
+            'dateJour' => $dateJour,
+        ]);
+    };
+
+    $saisie = [
+        'client' => $clientSaisi,
+        'menu' => $menu,
+        'couverts' => $couvertsSaisis,
+        'date_debut' => $dateDebut,
+        'date_fin' => $dateFin,
+    ];
+
+    if ($client === '' || mb_strlen($client, 'UTF-8') > 40) {
+        $afficherPage('R1 : le nom du client doit contenir de 1 à 40 caractères.', 'erreur', $saisie);
+        return;
+    }
+
+    if (!preg_match('/^[0-9]+$/D', $couvertsTexte) || (int) $couvertsTexte < 1 || (int) $couvertsTexte > 50) {
+        $afficherPage('R1 : les couverts doivent être un entier de 1 à 50.', 'erreur', $saisie);
+        return;
+    }
+    $couverts = (int) $couvertsTexte;
+
+    $stmtMenu = $pdo->prepare('SELECT COUNT(*) FROM menus WHERE code = :menu');
+    $stmtMenu->execute([':menu' => $menu]);
+    if ((int) $stmtMenu->fetchColumn() === 0) {
+        $afficherPage('R1 : le menu choisi n’existe pas.', 'erreur', $saisie);
+        return;
+    }
+
+    $formatDateValide = static function (string $date): bool {
+        if (!preg_match('/^\d{4}-\d{2}-\d{2}$/D', $date)) {
+            return false;
+        }
+
+        $dateParsee = DateTimeImmutable::createFromFormat('!Y-m-d', $date, new DateTimeZone('UTC'));
+        $erreurs = DateTimeImmutable::getLastErrors();
+
+        return $dateParsee !== false
+            && ($erreurs === false || ($erreurs['warning_count'] === 0 && $erreurs['error_count'] === 0))
+            && $dateParsee->format('Y-m-d') === $date;
+    };
+
+    if (!$formatDateValide($dateDebut) || !$formatDateValide($dateFin)) {
+        $afficherPage('R2 : les dates doivent être valides au format AAAA-MM-JJ.', 'erreur', $saisie);
+        return;
+    }
+
+    $debut = DateTimeImmutable::createFromFormat('!Y-m-d', $dateDebut, new DateTimeZone('UTC'));
+    $fin = DateTimeImmutable::createFromFormat('!Y-m-d', $dateFin, new DateTimeZone('UTC'));
+    if ($fin < $debut) {
+        $afficherPage('R2 : la date de fin ne peut pas précéder la date de début.', 'erreur', $saisie);
+        return;
+    }
+
+    $duree = (int) $debut->diff($fin)->days + 1;
+    if ($duree > 5) {
+        $afficherPage('R2 : une réservation ne peut pas dépasser 5 jours.', 'erreur', $saisie);
+        return;
+    }
+
     $stmt = $pdo->prepare(
         "INSERT INTO reservations
             (client, menu, couverts, date_debut, date_fin, montant, statut, date_reservation)
@@ -47,14 +118,7 @@ Flight::route('POST /reserver', function () {
         ':date_reservation' => $dateJour,
     ]);
 
-    Flight::render('accueil', [
-        'reservations' => $pdo->query('SELECT * FROM reservations ORDER BY date_debut, id')->fetchAll(),
-        'menus' => $pdo->query('SELECT code, libelle, prix FROM menus ORDER BY prix')->fetchAll(),
-        'message' => 'Réservation enregistrée.',
-        'type' => 'succes',
-        'saisie' => [],
-        'dateJour' => $dateJour,
-    ]);
+    $afficherPage('Réservation enregistrée.', 'succes', []);
 });
 
 Flight::start();
