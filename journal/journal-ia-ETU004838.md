@@ -13,7 +13,7 @@ Une ligne par demande.
 
 | N° | Date | Outil | Demande (résumé) | Réponse : gardée, modifiée ou rejetée (pourquoi) | Vérification faite | Hash du commit |
 |---|---|---|---|---|---|---|
-| 1 | 18-12-2026 |IA gemini |Manipuler les formats des dates pour flight php | Gardée |Reponse valable | |
+| 1 | 18-12-2026 |IA gemini |Manipuler les formats des dates pour flight php | Gardée |Reponse valable |eb60262|
 | 2 | | | | | | |
 
 ## Bilan personnel

@@ -35,12 +35,16 @@ class Disponibilite
         $stmt = $pdo->prepare(
             "SELECT COALESCE(SUM(couverts), 0)
              FROM reservations
-             WHERE statut = 'confirmee' AND date_debut <= :jour AND date_fin >= :jour"
+             WHERE statut = 'confirmee' AND date_debut <= :jour_fin
+AND date_fin >= :jour_debut"
         );
 
         for ($jour = $debut; $jour <= $fin; $jour = $jour->modify('+1 day')) {
             $date = $jour->format('Y-m-d');
-            $stmt->execute([':jour' => $date]);
+            $stmt->execute([
+    ':jour_debut' => $date,
+    ':jour_fin' => $date
+]);
 
             $total = (int) $stmt->fetchColumn() + $couverts;
 

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 require __DIR__ . '/../vendor/autoload.php';
 
+use App\Disponibilite;
 use App\Database;
 
 Flight::set('flight.views.path', __DIR__ . '/../views');
@@ -103,6 +104,26 @@ Flight::route('POST /reserver', function () {
         return;
     }
 
+
+$erreurR3 = Disponibilite::verifierDelai($dateDebut, $dateJour);
+
+if ($erreurR3 !== null) {
+    $afficherPage($erreurR3, 'erreur', $saisie);
+    return;
+}
+
+
+$erreurR4 = Disponibilite::verifierDisponibilite(
+    $pdo,
+    $dateDebut,
+    $dateFin,
+    $couverts
+);
+
+if ($erreurR4 !== null) {
+    $afficherPage($erreurR4, 'erreur', $saisie);
+    return;
+}
     $stmt = $pdo->prepare(
         "INSERT INTO reservations
             (client, menu, couverts, date_debut, date_fin, montant, statut, date_reservation)
