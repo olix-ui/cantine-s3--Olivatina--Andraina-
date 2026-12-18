@@ -6,6 +6,7 @@ require __DIR__ . '/../vendor/autoload.php';
 
 use App\Disponibilite;
 use App\Database;
+use App\CalculPrix;
 
 Flight::set('flight.views.path', __DIR__ . '/../views');
 
@@ -66,12 +67,24 @@ Flight::route('POST /reserver', function () {
     }
     $couverts = (int) $couvertsTexte;
 
-    $stmtMenu = $pdo->prepare('SELECT COUNT(*) FROM menus WHERE code = :menu');
-    $stmtMenu->execute([':menu' => $menu]);
-    if ((int) $stmtMenu->fetchColumn() === 0) {
-        $afficherPage('R1 : le menu choisi n’existe pas.', 'erreur', $saisie);
-        return;
-    }
+$stmtMenu = $pdo->prepare(
+    'SELECT prix FROM menus WHERE code = :menu'
+);
+
+$stmtMenu->execute([':menu' => $menu]);
+
+$prixMenu = $stmtMenu->fetchColumn();
+
+if ($prixMenu === false) {
+    $afficherPage(
+        'R1 : le menu choisi n’existe pas.',
+        'erreur',
+        $saisie
+    );
+    return;
+}
+
+$prixCouvert = (int) $prixMenu;
 
     $formatDateValide = static function (string $date): bool {
         if (!preg_match('/^\d{4}-\d{2}-\d{2}$/D', $date)) {
@@ -124,22 +137,37 @@ if ($erreurR4 !== null) {
     $afficherPage($erreurR4, 'erreur', $saisie);
     return;
 }
-    $stmt = $pdo->prepare(
-        "INSERT INTO reservations
-            (client, menu, couverts, date_debut, date_fin, montant, statut, date_reservation)
-         VALUES
-            (:client, :menu, :couverts, :date_debut, :date_fin, 0, 'confirmee', :date_reservation)"
-    );
-    $stmt->execute([
-        ':client' => $client,
-        ':menu' => $menu,
-        ':couverts' => $couverts,
-        ':date_debut' => $dateDebut,
-        ':date_fin' => $dateFin,
-        ':date_reservation' => $dateJour,
-    ]);
 
-    $afficherPage('Réservation enregistrée.', 'succes', []);
+$montant = CalculPrix::calculer(
+    $prixCouvert,
+    $couverts,
+    $dateDebut,
+    $dateFin,
+    $dateJour
+);
+$stmt = $pdo->prepare(
+    "INSERT INTO reservations
+        (client, menu, couverts, date_debut, date_fin, montant, statut, date_reservation)
+     VALUES
+        (:client, :menu, :couverts, :date_debut, :date_fin, :montant, 'confirmee', :date_reservation)"
+);
+$stmt->execute([
+    ':client' => $client,
+    ':menu' => $menu,
+    ':couverts' => $couverts,
+    ':date_debut' => $dateDebut,
+    ':date_fin' => $dateFin,
+    ':montant' => $montant,
+    ':date_reservation' => $dateJour,
+]);
+
+   $afficherPage(
+    'Réservation enregistrée. Montant à payer : '
+        . number_format($montant, 0, ',', ' ')
+        . ' Ar.',
+    'succes',
+    []
+);
 });
 
 Flight::start();
