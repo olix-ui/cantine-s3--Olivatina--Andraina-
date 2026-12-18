@@ -104,26 +104,20 @@ Flight::route('POST /reserver', function () {
         return;
     }
 
+    // R3 : délai de préparation
+    $erreurR3 = Disponibilite::verifierDelai($dateDebut, $dateJour);
+    if ($erreurR3 !== null) {
+        $afficherPage($erreurR3, 'erreur', $saisie);
+        return;
+    }
 
-$erreurR3 = Disponibilite::verifierDelai($dateDebut, $dateJour);
+    // R4 : disponibilité (120 couverts par jour)
+    $erreurR4 = Disponibilite::verifierDisponibilite($pdo, $dateDebut, $dateFin, $couverts);
+    if ($erreurR4 !== null) {
+        $afficherPage($erreurR4, 'erreur', $saisie);
+        return;
+    }
 
-if ($erreurR3 !== null) {
-    $afficherPage($erreurR3, 'erreur', $saisie);
-    return;
-}
-
-
-$erreurR4 = Disponibilite::verifierDisponibilite(
-    $pdo,
-    $dateDebut,
-    $dateFin,
-    $couverts
-);
-
-if ($erreurR4 !== null) {
-    $afficherPage($erreurR4, 'erreur', $saisie);
-    return;
-}
     $stmt = $pdo->prepare(
         "INSERT INTO reservations
             (client, menu, couverts, date_debut, date_fin, montant, statut, date_reservation)
